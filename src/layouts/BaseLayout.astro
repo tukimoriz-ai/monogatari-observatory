@@ -10,6 +10,8 @@ interface Props {
 
 const { title, description = SITE.description, activeNav = '' } = Astro.props;
 const fullTitle = title === SITE.name ? `${SITE.name} | 多視点キャラクター考察アーカイブ` : `${title} | ${SITE.name}`;
+const adsenseClient = SITE.adsense?.clientId?.trim() || '';
+const hasAdsense = adsenseClient.startsWith('ca-pub-');
 ---
 
 <!doctype html>
@@ -24,6 +26,17 @@ const fullTitle = title === SITE.name ? `${SITE.name} | 多視点キャラクタ
     <meta property="og:type" content="article" />
     <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {hasAdsense && (
+      <>
+        <meta name="google-adsense-account" content={adsenseClient} />
+        <script
+          is:inline
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+          crossorigin="anonymous"
+        ></script>
+      </>
+    )}
     <script is:inline>
       (function () {
         if (localStorage.getItem('mo-theme') === 'dark') {
@@ -63,6 +76,12 @@ const fullTitle = title === SITE.name ? `${SITE.name} | 多視点キャラクタ
           <a href="/categories/psychology/">心理・行動科学</a>
           <a href="/categories/reverse/">立場反転・メタ</a>
           <a href="/categories/strategy/">社会・戦略・実務</a>
+        </div>
+        <div class="footer-legal">
+          <a href="/about/">運営者情報</a>
+          <a href="/privacy/">プライバシーポリシー</a>
+          <a href="/disclaimer/">免責事項</a>
+          <a href="/contact/">お問い合わせ</a>
         </div>
         <p>&copy; {new Date().getFullYear()} {SITE.name} ({SITE.subtitle})</p>
       </div>

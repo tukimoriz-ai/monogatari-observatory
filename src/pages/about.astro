@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+import { CATEGORY_LIST } from '../lib/categories';
+---
+
+<BaseLayout title="運営者情報・このサイトについて" description={`${SITE.name}のコンセプト、編集方針、運営者情報。`}>
+  <nav class="breadcrumb"><a href="/">トップ</a> / <span>運営者情報</span></nav>
+
+  <article class="static-page">
+    <h1>運営者情報・このサイトについて</h1>
+    <p class="static-page-meta">{SITE.name} ({SITE.subtitle})</p>
+
+    <h2>このサイトについて</h2>
+    <p>{SITE.operator.bio}</p>
+    <p>ひとつのキャラクターを単一の善悪で語るのではなく、以下のように「観測するレンズ」を切り替えることで、物語の新しい輪郭を浮かび上がらせることを目指しています。</p>
+    <ul>
+      {CATEGORY_LIST.map((cat) => (
+        <li>
+          <strong><a href={`/categories/${cat.id}/`}>{cat.name}</a>：</strong>{cat.desc}
+        </li>
+      ))}
+    </ul>
+
+    <h2>運営者情報</h2>
+    <table class="info-table">
+      <tbody>
+        <tr>
+          <th>サイト名</th>
+          <td>{SITE.name}（{SITE.subtitle}）</td>
+        </tr>
+        <tr>
+          <th>運営者</th>
+          <td>{SITE.operator.name}</td>
+        </tr>
+        <tr>
+          <th>主な内容</th>
+          <td>哲学・心理学・立場反転（悪役視点等）・戦略論を用いたキャラクターおよび物語構造の考察</td>
+        </tr>
+        {SITE.operator.email && (
+          <tr>
+            <th>連絡先メール</th>
+            <td>{SITE.operator.email}</td>
+          </tr>
+        )}
+        {SITE.operator.xUrl && (
+          <tr>
+            <th>SNS（X）</th>
+            <td><a href={SITE.operator.xUrl} target="_blank" rel="noopener noreferrer">{SITE.operator.xUrl}</a></td>
+          </tr>
+        )}
+        <tr>
+          <th>お問い合わせ</th>
+          <td><a href="/contact/">お問い合わせページよりご連絡ください</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>関連ページ</h2>
+    <ul>
+      <li><a href="/privacy/">プライバシーポリシー</a></li>
+      <li><a href="/disclaimer/">免責事項・著作権について</a></li>
+      <li><a href="/contact/">お問い合わせ</a></li>
+    </ul>
+  </article>
+</BaseLayout>

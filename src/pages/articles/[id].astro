@@ -2,7 +2,9 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { CATEGORIES } from '../../lib/categories';
+import { SITE } from '../../lib/site';
 
 export async function getStaticPaths() {
   const all = (await getCollection('articles')).sort(
@@ -64,6 +66,8 @@ const dateStr = article.data.pubDate.toISOString().slice(0, 10);
       </div>
     </header>
 
+    <AdSlot slot={SITE.adsense?.slotBeforeToc} />
+
     {toc.length > 0 && (
       <nav class="toc" aria-label="目次">
         <p class="toc-title">目次</p>
@@ -85,6 +89,8 @@ const dateStr = article.data.pubDate.toISOString().slice(0, 10);
       </div>
     )}
   </article>
+
+  <AdSlot slot={SITE.adsense?.slotAfterArticle} />
 
   {sameChar.length > 0 && (
     <section class="recirc-highlight">
