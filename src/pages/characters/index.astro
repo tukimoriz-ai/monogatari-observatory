@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const articles = await getCollection('articles');
+const chars = new Map<string, { name: string; count: number }>();
+for (const a of articles) {
+  const cur = chars.get(a.data.characterSlug) ?? { name: a.data.character, count: 0 };
+  chars.set(a.data.characterSlug, { name: cur.name, count: cur.count + 1 });
+}
+---
+<BaseLayout title="キャラクター別一覧" activeNav="characters">
+  <h1 class="section-title"><span>キャラクター別（多視点比較）</span><span class="section-sub">{chars.size}名</span></h1>
+  <ul class="tag-list">
+    {[...chars.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+      <li><a href={`/characters/${slug}/`} class="tag-pill">{data.name} <span class="count">({data.count}視点)</span></a></li>
+    ))}
+  </ul>
+</BaseLayout>

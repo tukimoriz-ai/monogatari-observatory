@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  const map = new Map<string, { name: string; items: typeof articles }>();
+  for (const a of articles) {
+    if (!map.has(a.data.lensSlug)) map.set(a.data.lensSlug, { name: a.data.lens, items: [] });
+    map.get(a.data.lensSlug)!.items.push(a);
+  }
+  return [...map.entries()].map(([slug, data]) => ({
+    params: { slug },
+    props: { lensName: data.name, articles: data.items.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()) },
+  }));
+}
+const { lensName, articles } = Astro.props;
+---
+<BaseLayout title={`${lensName}の視点から見る考察一覧`} activeNav="lenses">
+  <nav class="breadcrumb"><a href="/">トップ</a> / <a href="/lenses/">視点・レンズ一覧</a> / <span>{lensName}</span></nav>
+  <h1 class="section-title"><span>観測レンズ：{lensName}</span><span class="section-sub">{articles.length}件</span></h1>
+  <div class="card-grid">{articles.map((article) => <ArticleCard article={article} />)}</div>
+</BaseLayout>

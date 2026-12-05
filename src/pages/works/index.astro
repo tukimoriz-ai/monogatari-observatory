@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+const articles = await getCollection('articles');
+const works = new Map<string, { name: string; count: number }>();
+for (const a of articles) {
+  const cur = works.get(a.data.workSlug) ?? { name: a.data.work, count: 0 };
+  works.set(a.data.workSlug, { name: cur.name, count: cur.count + 1 });
+}
+---
+<BaseLayout title="作品一覧" activeNav="works">
+  <h1 class="section-title"><span>作品から探す</span><span class="section-sub">{works.size}作品</span></h1>
+  <ul class="tag-list">
+    {[...works.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+      <li><a href={`/works/${slug}/`} class="tag-pill">{data.name} <span class="count">({data.count})</span></a></li>
+    ))}
+  </ul>
+</BaseLayout>

@@ -1,0 +1,32 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORY_LIST } from '../../lib/categories';
+const articles = await getCollection('articles');
+const lenses = new Map<string, { name: string; count: number }>();
+for (const a of articles) {
+  const cur = lenses.get(a.data.lensSlug) ?? { name: a.data.lens, count: 0 };
+  lenses.set(a.data.lensSlug, { name: cur.name, count: cur.count + 1 });
+}
+---
+<BaseLayout title="視点・レンズ一覧" activeNav="lenses">
+  <h1 class="section-title"><span>視点カテゴリ（大分類）</span></h1>
+  <div class="card-grid" style="margin-bottom: 32px;">
+    {CATEGORY_LIST.map((c) => {
+      const count = articles.filter((a) => a.data.lensCategory === c.id).length;
+      return (
+        <article class={`card border-${c.id}`}>
+          <div class="card-meta"><span class={`cat-badge cat-${c.id}`}>{c.name}</span><span>{count}件</span></div>
+          <h2 class="card-title"><a href={`/categories/${c.id}/`}>{c.name}の考察を見る</a></h2>
+          <p class="card-desc">{c.desc}</p>
+        </article>
+      );
+    })}
+  </div>
+  <h2 class="section-title"><span>個別レンズ（小分類）</span><span class="section-sub">{lenses.size}種</span></h2>
+  <ul class="tag-list">
+    {[...lenses.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+      <li><a href={`/lenses/${slug}/`} class="tag-pill">{data.name} <span class="count">({data.count})</span></a></li>
+    ))}
+  </ul>
+</BaseLayout>

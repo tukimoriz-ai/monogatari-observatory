@@ -1,0 +1,33 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  const map = new Map<string, { name: string; work: string; workSlug: string; items: typeof articles }>();
+  for (const a of articles) {
+    if (!map.has(a.data.characterSlug)) {
+      map.set(a.data.characterSlug, { name: a.data.character, work: a.data.work, workSlug: a.data.workSlug, items: [] });
+    }
+    map.get(a.data.characterSlug)!.items.push(a);
+  }
+  return [...map.entries()].map(([slug, data]) => ({
+    params: { slug },
+    props: {
+      characterName: data.name,
+      workName: data.work,
+      workSlug: data.workSlug,
+      articles: data.items.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+const { characterName, workName, workSlug, articles } = Astro.props;
+---
+<BaseLayout title={`${characterName}を多視点で読み解く`} activeNav="characters">
+  <nav class="breadcrumb"><a href="/">トップ</a> / <a href="/characters/">キャラ一覧</a> / <span>{characterName}</span></nav>
+  <h1 class="section-title"><span>対象キャラクター：{characterName}</span><span class="section-sub">{articles.length}つの視点</span></h1>
+  <p style="color: var(--muted); font-family: sans-serif; font-size: 0.9rem; margin: -6px 0 22px;">
+    作品：<a href={`/works/${workSlug}/`}>{workName}</a>
+  </p>
+  <div class="card-grid">{articles.map((article) => <ArticleCard article={article} />)}</div>
+</BaseLayout>

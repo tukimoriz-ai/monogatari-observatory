@@ -1,0 +1,136 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { CATEGORY_LIST } from '../lib/categories';
+import { SITE } from '../lib/site';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const counts = { all: articles.length, philosophy: 0, psychology: 0, reverse: 0, strategy: 0 };
+const works = new Map<string, { name: string; count: number }>();
+const chars = new Map<string, { name: string; count: number }>();
+const lenses = new Map<string, { name: string; count: number }>();
+
+for (const a of articles) {
+  counts[a.data.lensCategory] += 1;
+
+  const w = works.get(a.data.workSlug) ?? { name: a.data.work, count: 0 };
+  works.set(a.data.workSlug, { name: w.name, count: w.count + 1 });
+
+  const c = chars.get(a.data.characterSlug) ?? { name: a.data.character, count: 0 };
+  chars.set(a.data.characterSlug, { name: c.name, count: c.count + 1 });
+
+  const l = lenses.get(a.data.lensSlug) ?? { name: a.data.lens, count: 0 };
+  lenses.set(a.data.lensSlug, { name: l.name, count: l.count + 1 });
+}
+---
+
+<BaseLayout title={SITE.name} activeNav="home">
+  <section class="hero">
+    <p class="hero-kicker">{SITE.heroKicker}</p>
+    <h1>{SITE.heroTitle}</h1>
+    <p>{SITE.heroDesc}</p>
+  </section>
+
+  <div class="filter-tabs" role="tablist" aria-label="視点カテゴリで絞り込み">
+    <button type="button" class="tab-btn is-active" data-filter="all">
+      すべて <span class="tab-count">{counts.all}</span>
+    </button>
+    {CATEGORY_LIST.map((cat) => (
+      <button type="button" class="tab-btn" data-filter={cat.id} data-cat={cat.id}>
+        {cat.name} <span class="tab-count">{counts[cat.id]}</span>
+      </button>
+    ))}
+  </div>
+
+  <section>
+    <h2 class="section-title">
+      <span id="listHeading">最新の観測記録</span>
+      <span id="listCount" class="section-sub">{articles.length}件</span>
+    </h2>
+    <div id="articleList" class="card-grid">
+      {articles.map((article) => <ArticleCard article={article} />)}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">
+      <span>キャラクターを多視点で読み比べる</span>
+      <span class="section-sub"><a href="/characters/">すべて見る</a></span>
+    </h2>
+    <ul class="tag-list">
+      {[...chars.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+        <li>
+          <a href={`/characters/${slug}/`} class="tag-pill">
+            {data.name} <span class="count">({data.count}視点)</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="section-title">
+      <span>作品から探す</span>
+      <span class="section-sub"><a href="/works/">すべて見る</a></span>
+    </h2>
+    <ul class="tag-list">
+      {[...works.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+        <li>
+          <a href={`/works/${slug}/`} class="tag-pill">
+            {data.name} <span class="count">({data.count})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section>
+    <h2 class="section-title">
+      <span>個別レンズから探す</span>
+      <span class="section-sub"><a href="/lenses/">すべて見る</a></span>
+    </h2>
+    <ul class="tag-list">
+      {[...lenses.entries()].sort((a, b) => b[1].count - a[1].count).map(([slug, data]) => (
+        <li>
+          <a href={`/lenses/${slug}/`} class="tag-pill">
+            {data.name} <span class="count">({data.count})</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var tabs = document.querySelectorAll('.tab-btn');
+      var cards = document.querySelectorAll('#articleList .card');
+      var countEl = document.getElementById('listCount');
+      var headingEl = document.getElementById('listHeading');
+      var labels = {
+        all: '最新の観測記録',
+        philosophy: '哲学・思想の記録',
+        psychology: '心理・行動科学の記録',
+        reverse: '立場反転・メタの記録',
+        strategy: '社会・戦略・実務の記録'
+      };
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter');
+          tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+          var visible = 0;
+          cards.forEach(function (card) {
+            var match = filter === 'all' || card.getAttribute('data-category') === filter;
+            card.style.display = match ? '' : 'none';
+            if (match) visible += 1;
+          });
+          if (countEl) countEl.textContent = visible + '件';
+          if (headingEl) headingEl.textContent = labels[filter] || '観測記録';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

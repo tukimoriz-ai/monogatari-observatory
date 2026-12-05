@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { CATEGORY_LIST, CATEGORIES, type LensCategoryId } from '../../lib/categories';
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return CATEGORY_LIST.map((cat) => ({
+    params: { category: cat.id },
+    props: {
+      categoryId: cat.id as LensCategoryId,
+      articles: articles.filter((a) => a.data.lensCategory === cat.id).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+const { categoryId, articles } = Astro.props;
+const cat = CATEGORIES[categoryId];
+---
+<BaseLayout title={`${cat.name}の考察一覧`} activeNav="lenses">
+  <nav class="breadcrumb"><a href="/">トップ</a> / <a href="/lenses/">視点・レンズ一覧</a> / <span>{cat.name}</span></nav>
+  <h1 class="section-title"><span>視点カテゴリ：{cat.name}</span><span class="section-sub">{articles.length}件</span></h1>
+  <p style="color: var(--muted); font-family: sans-serif; font-size: 0.9rem; margin: -6px 0 22px;">{cat.desc}</p>
+  <div class="card-grid">{articles.map((article) => <ArticleCard article={article} />)}</div>
+</BaseLayout>

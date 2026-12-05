@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '../lib/categories';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const cat = CATEGORIES[article.data.lensCategory];
+const dateStr = article.data.pubDate.toISOString().slice(0, 10);
+---
+
+<article class={`card border-${article.data.lensCategory}`} data-category={article.data.lensCategory}>
+  <div class="card-meta">
+    <a href={`/categories/${article.data.lensCategory}/`} class={`cat-badge cat-${article.data.lensCategory}`}>
+      {cat.name}
+    </a>
+    <a href={`/works/${article.data.workSlug}/`} class="meta-pill">{article.data.work}</a>
+    <a href={`/characters/${article.data.characterSlug}/`} class="meta-pill">{article.data.character}</a>
+    <time datetime={dateStr}>{dateStr}</time>
+  </div>
+  <p class="card-lens-line">
+    <strong>{article.data.observer}</strong> の視点 × 対象：<strong>{article.data.character}</strong>
+  </p>
+  <h3 class="card-title">
+    <a href={`/articles/${article.id}/`}>{article.data.title}</a>
+  </h3>
+  <p class="card-desc">{article.data.description}</p>
+</article>

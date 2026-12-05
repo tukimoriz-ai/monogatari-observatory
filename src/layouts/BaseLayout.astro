@@ -1,0 +1,93 @@
+---
+import '../styles/global.css';
+import { SITE } from '../lib/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'characters' | 'works' | 'lenses' | '';
+}
+
+const { title, description = SITE.description, activeNav = '' } = Astro.props;
+const fullTitle = title === SITE.name ? `${SITE.name} | 多視点キャラクター考察アーカイブ` : `${title} | ${SITE.name}`;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="article" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        if (localStorage.getItem('mo-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div class="brand-wrap">
+          <a href="/" class="site-logo">{SITE.name}</a>
+          <span class="site-sub">{SITE.subtitle}</span>
+        </div>
+        <div class="header-right">
+          <nav class="site-nav" aria-label="メインナビゲーション">
+            <a href="/" class={activeNav === 'home' ? 'active' : ''}>最新</a>
+            <a href="/characters/" class={activeNav === 'characters' ? 'active' : ''}>キャラ別</a>
+            <a href="/works/" class={activeNav === 'works' ? 'active' : ''}>作品別</a>
+            <a href="/lenses/" class={activeNav === 'lenses' ? 'active' : ''}>視点・レンズ別</a>
+          </nav>
+          <button id="themeToggle" class="theme-btn" type="button">書庫ダーク</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-links">
+          <a href="/">トップ</a>
+          <a href="/categories/philosophy/">哲学・思想</a>
+          <a href="/categories/psychology/">心理・行動科学</a>
+          <a href="/categories/reverse/">立場反転・メタ</a>
+          <a href="/categories/strategy/">社会・戦略・実務</a>
+        </div>
+        <p>&copy; {new Date().getFullYear()} {SITE.name} ({SITE.subtitle})</p>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('themeToggle');
+        if (!btn) return;
+        function sync() {
+          btn.textContent = document.documentElement.getAttribute('data-theme') === 'dark' ? '紙色ライト' : '書庫ダーク';
+        }
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+          if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+            localStorage.setItem('mo-theme', 'light');
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            localStorage.setItem('mo-theme', 'dark');
+          }
+          sync();
+        });
+        sync();
+      })();
+    </script>
+  </body>
+</html>
