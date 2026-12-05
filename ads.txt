@@ -1,0 +1,3 @@
+# Google AdSense ads.txt
+# AdSenseの審査申請または承認後に、投稿スタジオの「5. サイト・AdSense設定」から
+# パブリッシャーID（ca-pub-xxxxxxxxxxxxxxxx）を保存すると、下の行が自動で書き換わります。

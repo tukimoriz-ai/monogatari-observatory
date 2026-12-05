@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../lib/site';
+
+const formUrl = SITE.contact?.googleFormEmbedUrl?.trim() || '';
+const hasForm = formUrl.startsWith('https://');
+---
+
+<BaseLayout title="お問い合わせ" description={`${SITE.name}へのお問い合わせ窓口。`}>
+  <nav class="breadcrumb"><a href="/">トップ</a> / <span>お問い合わせ</span></nav>
+
+  <article class="static-page">
+    <h1>お問い合わせ</h1>
+    <p class="static-page-meta">{SITE.name} 運営窓口</p>
+
+    <p>{SITE.contact.note}</p>
+
+    {hasForm ? (
+      <div class="contact-frame-wrap">
+        <iframe src={formUrl} title="お問い合わせフォーム" loading="lazy">読み込んでいます…</iframe>
+      </div>
+    ) : (
+      <div class="contact-fallback">
+        <p style="margin-top:0;"><strong>ご連絡方法</strong></p>
+        {SITE.operator.email || SITE.operator.xUrl ? (
+          <ul style="margin-bottom:0;">
+            {SITE.operator.email && <li>メール：<strong>{SITE.operator.email}</strong></li>}
+            {SITE.operator.xUrl && (
+              <li>X（旧Twitter）：<a href={SITE.operator.xUrl} target="_blank" rel="noopener noreferrer">{SITE.operator.xUrl}</a></li>
+            )}
+          </ul>
+        ) : (
+          <p style="margin-bottom:0; color: var(--muted);">
+            現在お問い合わせフォームを準備中です。運営者にて「投稿スタジオ」の「5. サイト・AdSense設定」からGoogleフォームURLまたは連絡先メールアドレスを設定すると、ここに窓口が表示されます。
+          </p>
+        )}
+      </div>
+    )}
+
+    <h2>権利者様からのご連絡について</h2>
+    <p>記事の記述内容や引用箇所について権利者様より修正・削除のご要望をいただいた場合は、確認のうえ速やかに対応いたします。対象ページのURLと該当箇所をお知らせください。</p>
+
+    <p style="font-size: 0.85rem; color: var(--muted); margin-top: 24px;">
+      ※お問い合わせにあたりご提供いただいた個人情報の取り扱いについては、<a href="/privacy/">プライバシーポリシー</a>をご確認ください。
+    </p>
+  </article>
+</BaseLayout>

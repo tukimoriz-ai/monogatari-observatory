@@ -1,0 +1,147 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { CATEGORIES } from '../../lib/categories';
+import { SITE } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('articles')).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return all.map((article) => {
+    const sameChar = all.filter((a) => a.id !== article.id && a.data.characterSlug === article.data.characterSlug);
+    const sameWork = all.filter((a) => a.id !== article.id && a.data.workSlug === article.data.workSlug && a.data.characterSlug !== article.data.characterSlug);
+    const sameCat = all.filter((a) => a.id !== article.id && a.data.lensCategory === article.data.lensCategory && a.data.characterSlug !== article.data.characterSlug);
+    return { params: { id: article.id }, props: { article, sameChar, sameWork, sameCat } };
+  });
+}
+
+const { article, sameChar, sameWork, sameCat } = Astro.props;
+const { Content, headings } = await render(article);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const cat = CATEGORIES[article.data.lensCategory];
+const dateStr = article.data.pubDate.toISOString().slice(0, 10);
+---
+
+<BaseLayout title={article.data.title} description={article.data.description}>
+  <nav class="breadcrumb" aria-label="パンくずリスト">
+    <a href="/">トップ</a> /
+    <a href={`/categories/${article.data.lensCategory}/`}>{cat.name}</a> /
+    <a href={`/works/${article.data.workSlug}/`}>{article.data.work}</a>
+  </nav>
+
+  <article>
+    <header class="article-header">
+      <div class="card-meta">
+        <a href={`/categories/${article.data.lensCategory}/`} class={`cat-badge cat-${article.data.lensCategory}`}>
+          {cat.name}
+        </a>
+        <a href={`/works/${article.data.workSlug}/`} class="meta-pill">{article.data.work}</a>
+      </div>
+      <h1>{article.data.title}</h1>
+      <div class="article-submeta">
+        <span>公開日：{dateStr}</span>
+        <div class="font-controls" aria-label="文字サイズ切替">
+          <span>文字</span>
+          <button type="button" class="font-btn" data-size="sm">小</button>
+          <button type="button" class="font-btn is-active" data-size="md">中</button>
+          <button type="button" class="font-btn" data-size="lg">大</button>
+        </div>
+      </div>
+
+      <div class={`lens-card top-${article.data.lensCategory}`}>
+        <div class="lens-side">
+          <span class="lens-side-label">見る側（観測レンズ）</span>
+          <a href={`/lenses/${article.data.lensSlug}/`} class="lens-side-main">{article.data.observer}</a>
+          <span class="lens-side-sub">{cat.name} ／ {article.data.lens}</span>
+        </div>
+        <div class="lens-cross" aria-hidden="true">×</div>
+        <div class="lens-side">
+          <span class="lens-side-label">観測対象（キャラクター）</span>
+          <a href={`/characters/${article.data.characterSlug}/`} class="lens-side-main">{article.data.character}</a>
+          <span class="lens-side-sub">作品：{article.data.work}</span>
+        </div>
+      </div>
+    </header>
+
+    <AdSlot slot={SITE.adsense?.slotBeforeToc} />
+
+    {toc.length > 0 && (
+      <nav class="toc" aria-label="目次">
+        <p class="toc-title">目次</p>
+        <ul>
+          {toc.map((h) => (
+            <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {article.data.concepts.length > 0 && (
+      <div class="concept-list">
+        {article.data.concepts.map((c) => <span class="concept-chip"># {c}</span>)}
+      </div>
+    )}
+  </article>
+
+  <AdSlot slot={SITE.adsense?.slotAfterArticle} />
+
+  {sameChar.length > 0 && (
+    <section class="recirc-highlight">
+      <h2 class="section-title">
+        <span>「{article.data.character}」を別の視点で読み比べる</span>
+        <span class="section-sub"><a href={`/characters/${article.data.characterSlug}/`}>全視点を見る</a></span>
+      </h2>
+      <div class="card-grid">
+        {sameChar.map((item) => <ArticleCard article={item} />)}
+      </div>
+    </section>
+  )}
+
+  {sameWork.length > 0 && (
+    <section>
+      <h2 class="section-title">
+        <span>同じ作品（{article.data.work}）の考察</span>
+        <span class="section-sub"><a href={`/works/${article.data.workSlug}/`}>作品一覧</a></span>
+      </h2>
+      <div class="card-grid">
+        {sameWork.map((item) => <ArticleCard article={item} />)}
+      </div>
+    </section>
+  )}
+
+  {sameCat.length > 0 && (
+    <section>
+      <h2 class="section-title">
+        <span>同じ視点カテゴリ（{cat.name}）の考察</span>
+        <span class="section-sub"><a href={`/categories/${article.data.lensCategory}/`}>カテゴリ一覧</a></span>
+      </h2>
+      <div class="card-grid">
+        {sameCat.map((item) => <ArticleCard article={item} />)}
+      </div>
+    </section>
+  )}
+
+  <script is:inline>
+    (function () {
+      var sizes = { sm: '0.96rem', md: '1.04rem', lg: '1.16rem' };
+      var btns = document.querySelectorAll('.font-btn');
+      function apply(key) {
+        var valid = sizes[key] ? key : 'md';
+        document.documentElement.style.setProperty('--prose-size', sizes[valid]);
+        localStorage.setItem('mo-fontsize', valid);
+        btns.forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-size') === valid); });
+      }
+      btns.forEach(function (b) {
+        b.addEventListener('click', function () { apply(b.getAttribute('data-size')); });
+      });
+      apply(localStorage.getItem('mo-fontsize') || 'md');
+    })();
+  </script>
+</BaseLayout>
